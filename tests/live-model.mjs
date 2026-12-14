@@ -1,0 +1,41 @@
+import assert from 'node:assert/strict';
+import { randomBytes } from 'node:crypto';
+import { setTimeout as wait } from 'node:timers/promises';
+import { Qwen, parseJson } from '../core/provider.mjs';
+import { Store, id } from '../core/store.mjs';
+import { Meetings } from '../core/meeting.mjs';
+import { roles } from '../core/workflows.mjs';
+
+const provider = new Qwen(() => process.env.COUNCIL_API_KEY);
+const model = await provider.models();
+assert.equal(model.connected, true);
+let streamed = '';
+const stream = await provider.chat([{role:'user',content:'只输出 READY。'}],{maxTokens:240,onDelta:value=>streamed+=value,timeouts:{total:45000}});
+assert.ok(streamed);
+console.log('stream',JSON.stringify({text:streamed.trim(),usage:stream.usage}));
+
+const tools = [{type:'function',function:{name:'report_status',description:'Return static probe status.',parameters:{type:'object',properties:{ok:{type:'boolean'}},required:['ok'],additionalProperties:false}}}];
+const messages = [{role:'user',content:'Call report_status with ok true. Then reply with the exact status label from the tool.'}];
+const call = await provider.chat(messages,{tools,toolChoice:{type:'function',function:{name:'report_status'}},maxTokens:500,timeouts:{total:45000}});
+assert.equal(call.toolCalls[0]?.function?.name,'report_status');
+assert.equal(parseJson(call.toolCalls[0].function.arguments).ok,true);
+const response = await provider.chat([...messages,{role:'assistant',content:call.text||null,tool_calls:call.toolCalls},{role:'tool',tool_call_id:call.toolCalls[0].id,content:JSON.stringify({ok:true,label:'READY-237'})}],{maxTokens:500,timeouts:{total:45000}});
+assert.match(response.text,/READY-237/);
+console.log('tool_round_trip',true);
+
+const store = new Store(':memory:',randomBytes(32));
+const project = store.put('project',{id:id(),title:'本机集成验收'});
+const fileId=id();
+store.put('file',{id:fileId,projectId:project.id,name:'预算样例.txt',count:1,warnings:[]});
+store.put('chunk',{id:fileId+':1',projectId:project.id,fileId,text:'总预算上限 3 万元。可以先投入 1 万元做 5 天试点。',location:'第 1 行'});
+const engine = new Meetings(store,provider,event=>{ if(event.event?.type==='stage.changed'||event.event?.type==='run.interrupted'||event.event?.type==='vote.revealed')console.log(event.event.type,event.event.summary); });
+const run = engine.create(project,{title:'本机模型闭环',task:'比较先做小范围试点和直接实施。预算上限 3 万元。提案建议保留两种方案。简洁中文，每个角色最多 150 字，引用上传的预算样例。',fileIds:[fileId],roles:roles.slice(0,3).map(role=>({...role,maxTokens:1200})),roundCount:1,tokenLimit:160000});
+engine.resume(run.id);
+while(engine.active.has(run.id))await wait(500);
+const result=engine.get(run.id);
+assert.equal(result.status,'completed',result.error);
+assert.ok(result.boxes[0].closed);
+assert.ok(result.report?.length>100);
+assert.ok(result.messages.some(message=>message.refs.length),'应至少有一条真实材料引用');
+console.log('meeting',JSON.stringify({status:result.status,calls:result.calls,tokens:result.tokens,ballots:result.boxes[0].ballots.length,decision:result.decisions.at(-1).status,reportChars:result.report.length,citations:result.messages.flatMap(message=>message.refs).length}));
+store.close();

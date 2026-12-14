@@ -1,0 +1,19 @@
+.model-connection {display:grid;gap:12px}
+.model-channel-status {font-size:13px;color:var(--muted);overflow-wrap:anywhere}
+.model-channels {display:grid;grid-template-columns:repeat(auto-fit,minmax(76px,1fr));gap:6px}
+.model-channel {min-width:0;display:grid;justify-items:center;gap:6px;padding:8px 4px;border:1px solid var(--border);border-radius:10px;background:var(--panel);color:var(--ink);font-size:12px;font-weight:650}
+.model-channel:hover,.model-channel[aria-pressed=true] {border-color:var(--accent);background:var(--soft)}
+.model-channel[aria-pressed=true] {box-shadow:inset 0 0 0 1px var(--accent)}
+.model-channel:focus-visible {outline:2px solid var(--accent);outline-offset:2px}
+.model-channel-mark {display:grid;place-items:center;width:34px;height:34px;flex:none;background:#fff;border-radius:8px;color:#275943}
+.model-channel-mark img {width:21px;height:21px;object-fit:contain}
+.model-connection .field {margin:0;min-width:0}
+.model-connection .actions {flex-wrap:wrap}
+.model-connection p[role=status] {margin:0}
+.ollama-check {display:grid;gap:9px;border-radius:12px;padding:12px;background:var(--soft);border:1px solid var(--border);overflow-wrap:anywhere}
+.ollama-check h3 {margin:0}
+.ollama-status,.ollama-hardware {font-size:13px;line-height:1.55}
+.ollama-hardware {display:grid;gap:6px;margin:0}
+.ollama-hardware div {display:grid;grid-template-columns:52px minmax(0,1fr);gap:6px}
+.ollama-hardware dt {color:var(--muted)}
+.ollama-hardware dd {margin:0}

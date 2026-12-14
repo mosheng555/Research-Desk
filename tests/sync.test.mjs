@@ -1,0 +1,42 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { createHash, randomBytes } from 'node:crypto';
+import { Readable } from 'node:stream';
+import { Store, id } from '../core/store.mjs';
+import { collaboration } from '../services/collaboration.mjs';
+
+test('协作房间活动租约、成员权限、远程密封票、文件与草稿版本', async () => {
+  const store=new Store(':memory:',randomBytes(32));
+  const rootToken='test-root-token-for-collaboration';
+  const handler=collaboration({rootToken,store});
+  const call=async(action,data={},token=rootToken)=>{
+    const request=Readable.from([Buffer.from(JSON.stringify(data))]);
+    Object.assign(request,{ url:'/rooms/smoke/'+action, method:'POST',headers:{authorization:'Bearer '+token}});
+    let status,body;
+    await handler(request,{writeHead(code){status=code;return this;},end(json){body=JSON.parse(json);}});
+    return {status,body};
+  };
+  const observer=(await call('invite',{role:'observer'})).body.token;
+  const voter=(await call('invite',{role:'voter'})).body.token;
+  assert.equal((await call('connect',{},observer)).body.role,'observer');
+  assert.equal((await call('comment',{text:'无权评论'},observer)).status,403);
+  assert.equal((await call('draft',{id:'task',version:0,text:'第一版'})).body.draft.version,1);
+  assert.equal((await call('draft',{id:'task',version:0,text:'冲突版本'})).body.draft.conflict,true);
+  const bytes=Buffer.from('原材料');
+  const hash=createHash('sha256').update(bytes).digest('hex');
+  assert.equal((await call('file.put',{hash,name:'来源.txt',base64:bytes.toString('base64')})).status,200);
+  assert.equal((await call('file.get',{hash},observer)).body.base64,bytes.toString('base64'));
+  const runId=id(),node=id();
+  const {term}=(await call('claim',{runId,node})).body;
+  assert.equal((await call('claim',{runId,node:id()})).status,409);
+  const box={id:id(), deadline:Date.now()+50000, voters:[{id:'human'}], candidates:[{id:'P1'}], rule:'majority'};
+  const event={runId,seq:1,type:'vote.opened',box};
+  assert.equal((await call('event',{runId,node,term,event})).status,200);
+  assert.equal((await call('ballot',{boxId:box.id,ballot:{abstain:false,reason:'不允许',choices:['P1']}},observer)).status,403);
+  assert.equal((await call('ballot',{boxId:box.id,ballot:{abstain:false,reason:'private-test-ballot',choices:['P1']}},voter)).status,200);
+  assert.equal((await call('ballot',{boxId:box.id,ballot:{abstain:true,reason:'重复'}},voter)).status,409);
+  assert.equal(JSON.stringify((await call('poll',{cursor:0},observer)).body).includes('private-test-ballot'),false);
+  assert.equal((await call('ballots',{runId})).body.ballots[0].ballot.reason,'private-test-ballot');
+  assert.equal((await call('release',{runId,node,term})).status,200);
+  store.close();
+});

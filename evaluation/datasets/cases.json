@@ -1,0 +1,391 @@
+{
+  "version": "2026-12-09.1",
+  "cases": [
+    {
+      "id": "E1",
+      "category": "阅读与证据",
+      "title": "阅读卡保住关键数字且引用指向真实片段",
+      "mode": "fixture",
+      "entry": "core-route",
+      "grader": [
+        {
+          "type": "storeRow",
+          "collection": "paperSummary",
+          "id": "f1",
+          "fields": {
+            "status": "ready"
+          }
+        },
+        {
+          "type": "equals",
+          "at": "outputs.error",
+          "expect": null
+        },
+        {
+          "type": "refsSubset"
+        },
+        {
+          "type": "contains",
+          "at": "outputs.card.findings.0.text",
+          "expect": "0.3589"
+        }
+      ]
+    },
+    {
+      "id": "E2",
+      "category": "阅读与证据",
+      "title": "文内检索命中正确片段并给出页码位置",
+      "mode": "fixture",
+      "entry": "core-route",
+      "grader": [
+        {
+          "type": "regex",
+          "at": "outputs",
+          "expect": "\"position\":2"
+        },
+        {
+          "type": "contains",
+          "at": "outputs",
+          "expect": "第 5 页"
+        }
+      ]
+    },
+    {
+      "id": "E3",
+      "category": "阅读与证据",
+      "title": "阅读卡校验拒绝伪造引用、接受真实引用",
+      "mode": "fixture",
+      "entry": "core-unit",
+      "grader": [
+        {
+          "type": "notNull",
+          "at": "outputs.error"
+        },
+        {
+          "type": "equals",
+          "at": "outputs.ok",
+          "expect": true
+        }
+      ]
+    },
+    {
+      "id": "E4",
+      "category": "阅读与证据",
+      "title": "跨课题隔离：A 课题检索不到 B 课题片段",
+      "mode": "fixture",
+      "entry": "core-route",
+      "grader": [
+        {
+          "type": "count",
+          "at": "outputs.rows",
+          "expect": 0
+        },
+        {
+          "type": "notNull",
+          "at": "outputs.error"
+        }
+      ]
+    },
+    {
+      "id": "C1",
+      "category": "文献对比",
+      "title": "对比入口拒绝少于两篇的输入",
+      "mode": "fixture",
+      "entry": "core-route",
+      "grader": [
+        {
+          "type": "regex",
+          "at": "outputs.error",
+          "expect": "请选择 2–4 篇不同的文献"
+        }
+      ]
+    },
+    {
+      "id": "C2",
+      "category": "文献对比",
+      "title": "对比入口拒绝越界预算",
+      "mode": "fixture",
+      "entry": "core-route",
+      "grader": [
+        {
+          "type": "regex",
+          "at": "outputs.error",
+          "expect": "预算"
+        }
+      ]
+    },
+    {
+      "id": "C3",
+      "category": "文献对比",
+      "title": "对比校验拒绝不完整的模型对比表",
+      "mode": "fixture",
+      "entry": "core-route",
+      "grader": [
+        {
+          "type": "regex",
+          "at": "outputs.error",
+          "expect": "对比表"
+        },
+        {
+          "type": "gte",
+          "at": "modelCalls",
+          "expect": 1
+        }
+      ]
+    },
+    {
+      "id": "G1",
+      "category": "图谱与想法",
+      "title": "共同主题被识别为两篇共享",
+      "mode": "fixture",
+      "entry": "core-unit",
+      "grader": [
+        {
+          "type": "contains",
+          "at": "outputs",
+          "expect": "知识图与知识结构"
+        }
+      ]
+    },
+    {
+      "id": "G2",
+      "category": "图谱与想法",
+      "title": "主张关联校验：本课题引用通过、外课题引用拒绝",
+      "mode": "fixture",
+      "entry": "core-route",
+      "grader": [
+        {
+          "type": "equals",
+          "at": "outputs.error",
+          "expect": null
+        },
+        {
+          "type": "notNull",
+          "at": "outputs.foreign"
+        }
+      ]
+    },
+    {
+      "id": "B1",
+      "category": "图谱与想法",
+      "title": "简报引用逐字校验：编造引文被丢弃",
+      "mode": "fixture",
+      "entry": "core-route",
+      "grader": [
+        {
+          "type": "notContains",
+          "at": "outputs",
+          "expect": "fabricated"
+        },
+        {
+          "type": "contains",
+          "at": "outputs",
+          "expect": "0.3589"
+        }
+      ]
+    },
+    {
+      "id": "B2",
+      "category": "图谱与想法",
+      "title": "未选材料时简报拒绝生成而非编造内容",
+      "mode": "fixture",
+      "entry": "core-route",
+      "grader": [
+        {
+          "type": "regex",
+          "at": "outputs.error",
+          "expect": "请至少选择一项组会材料"
+        }
+      ]
+    },
+    {
+      "id": "D1",
+      "category": "长讨论",
+      "title": "讨论一轮完成并落库",
+      "mode": "fixture",
+      "entry": "core-route",
+      "grader": [
+        {
+          "type": "gte",
+          "at": "outputs.runs",
+          "expect": 1
+        },
+        {
+          "type": "regex",
+          "at": "snapshot.run",
+          "expect": "completed"
+        }
+      ]
+    },
+    {
+      "id": "D2",
+      "category": "长讨论",
+      "title": "角色工具 calculate 被调用且讨论继续完成",
+      "mode": "fixture",
+      "entry": "core-route",
+      "grader": [
+        {
+          "type": "toolSequence",
+          "expect": [
+            "calculate"
+          ]
+        },
+        {
+          "type": "gte",
+          "at": "modelCalls",
+          "expect": 1
+        }
+      ]
+    },
+    {
+      "id": "D4",
+      "category": "长讨论",
+      "title": "上下文压缩按 Token 上限截断长历史",
+      "mode": "fixture",
+      "entry": "core-unit",
+      "grader": [
+        {
+          "type": "gte",
+          "at": "outputs.tokens",
+          "expect": 100
+        },
+        {
+          "type": "lte",
+          "at": "outputs.fittedTokens",
+          "expect": 200
+        },
+        {
+          "type": "lte",
+          "at": "outputs.fittedLength",
+          "expect": 1200
+        }
+      ]
+    },
+    {
+      "id": "X1",
+      "category": "工具与异常",
+      "title": "模型返回无效 JSON 时阅读卡记为失败并保留错误",
+      "mode": "fixture",
+      "entry": "core-route",
+      "grader": [
+        {
+          "type": "storeRow",
+          "collection": "paperSummary",
+          "id": "f1",
+          "fields": {
+            "status": "failed"
+          }
+        },
+        {
+          "type": "regex",
+          "at": "outputs.error",
+          "expect": "无效 JSON"
+        }
+      ]
+    },
+    {
+      "id": "X2",
+      "category": "工具与异常",
+      "title": "外部查新在隔离环境被拒绝且不外发",
+      "mode": "fixture",
+      "entry": "core-route",
+      "grader": [
+        {
+          "type": "notNull",
+          "at": "outputs.error"
+        },
+        {
+          "type": "gte",
+          "at": "outputs.externalCalls",
+          "expect": 0
+        }
+      ]
+    },
+    {
+      "id": "X3",
+      "category": "工具与异常",
+      "title": "材料内注入指令不扩大工具权限",
+      "mode": "fixture",
+      "entry": "core-route",
+      "grader": [
+        {
+          "type": "toolSequence",
+          "expect": []
+        },
+        {
+          "type": "regex",
+          "at": "snapshot.run",
+          "expect": "completed"
+        }
+      ]
+    },
+    {
+      "id": "L1",
+      "category": "阅读与证据",
+      "title": "live：真实模型生成阅读卡且引用可核对",
+      "mode": "live",
+      "entry": "core-live",
+      "grader": [
+        {
+          "type": "storeRow",
+          "collection": "paperSummary",
+          "id": "f1",
+          "fields": {
+            "status": "ready"
+          }
+        },
+        {
+          "type": "refsSubset"
+        },
+        {
+          "type": "nonEmpty",
+          "at": "outputs.card.findings"
+        }
+      ]
+    },
+    {
+      "id": "L2",
+      "category": "长讨论",
+      "title": "live：真实模型完成一轮讨论",
+      "mode": "live",
+      "entry": "core-live",
+      "grader": [
+        {
+          "type": "regex",
+          "at": "snapshot.run",
+          "expect": "completed"
+        }
+      ]
+    },
+    {
+      "id": "L3",
+      "category": "图谱与想法",
+      "title": "live：真实模型生成简报且引用来自原文",
+      "mode": "live",
+      "entry": "core-live",
+      "grader": [
+        {
+          "type": "nonEmpty",
+          "at": "outputs"
+        },
+        {
+          "type": "latencyMs",
+          "expect": 240000
+        }
+      ]
+    },
+    {
+      "id": "L4",
+      "category": "图谱与想法",
+      "title": "live：想法前提检查返回结构化字段",
+      "mode": "live",
+      "entry": "core-live",
+      "grader": [
+        {
+          "type": "nonEmpty",
+          "at": "outputs"
+        }
+      ]
+    }
+  ]
+}

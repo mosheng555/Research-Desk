@@ -1,0 +1,34 @@
+node_modules/
+dist/
+release/
+.cache/
+.venv/
+.local-data/
+__pycache__/
+.env
+.env.*
+!.env.example
+*.log
+
+# Local model settings and research data
+/qwen-connection.json
+/Qwen接口探测记录-*.md
+*.cdk
+*.council.json
+!/resources/sample-project.council.json
+*.sqlite
+*.sqlite-*
+vault.key
+
+# Local PDF fixtures used by the integration tests
+/AgentClinic a multimodal benchmark for tool-using clinical AI agents.pdf
+/Meridian topology-aware graph-language alignment for acupuncture prescription generation.pdf
+
+# Generated evaluations, local documents and model profiles
+/evaluation/reports/
+/*.pdf
+/qwen-connection*.json
+*.pyc
+*.bak
+*.exe
+*.zip

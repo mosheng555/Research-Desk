@@ -1,0 +1,15 @@
+{
+  "dataset": { "cases": "datasets/cases.json", "version": "2026-12-09.1" },
+  "fixture": { "timeoutMs": 60000, "maxCallsPerCase": 16 },
+  "live": {
+    "baseUrl": "http://127.0.0.1:8000/v1",
+    "model": "local-model",
+    "apiKeyEnv": "COUNCIL_EVAL_API_KEY",
+    "timeoutMs": 240000,
+    "repeatHighValue": ["L1", "L2"]
+  },
+  "budgets": { "maxLiveCaseRuns": 14, "maxTokensPerCase": 300000, "maxWallMinutes": 40 },
+  "desktop": { "isolationOnly": true, "dataDirPattern": "council-eval-desktop-" },
+  "reportsDir": "reports",
+  "seeds": { "random": 20261209 }
+}

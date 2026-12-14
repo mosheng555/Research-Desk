@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="96" height="96">
+  <title>研读台</title>
+  <rect width="48" height="48" rx="12" fill="#173d36"/>
+  <g transform="translate(6 7)">
+    <path fill="#f5f9ef" d="M3 9Q10 9 16.5 14V30Q10 25 3 25zM33 9Q26 9 19.5 14V30Q26 25 33 25z"/>
+    <path fill="#efc887" d="M18 11Q16 5 10 3Q17 2 19 6Q21 3 27 3Q21 6 18 11"/>
+  </g>
+</svg>
